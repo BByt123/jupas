@@ -10,7 +10,7 @@
   --soft: #f3f7f4;
   --mint: #e4eee7;
   --warm: #eae9df;
-  --sans: "DM Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
   font: 15px/1.55 var(--sans);
   color: var(--ink);
   background: var(--bg);
@@ -122,8 +122,8 @@ svg.icon { display: inline-block; width: 18px; height: 18px; flex: none; fill: n
 .score-note a:hover { text-decoration: underline; }
 .score-note a .icon { width: 13px; height: 13px; }
 
-.notes { grid-column: 1; padding-top: 22px; border-top: 1px solid var(--line); }
-.notes .prose { margin-top: 10px; }
+.notes { grid-column: 1 / -1; padding-top: 22px; border-top: 1px solid var(--line); }
+.notes .prose { max-width: 86ch; margin-top: 10px; }
 .notes .prose > h2:first-child { display: none; }
 .prose { color: #324238; overflow-wrap: anywhere; }
 .prose p, .prose ul, .prose ol { margin-block: 0 11px; }
@@ -182,7 +182,7 @@ body:has(.course-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 580px) {
-  .header-inner, .page, .site-footer { width: calc(100% - 28px); }
+  .header-inner, .page, .site-footer { width: calc(100% - 32px); }
   .header-inner { min-height: 56px; gap: 10px; }
   .brand { font-size: 14px; gap: 6px; }
   .brand-mark { width: 29px; height: 29px; border-radius: 6px; }

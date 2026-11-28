@@ -143,7 +143,7 @@
   }
 
   byId('source-notes').innerHTML = documents.map((source) => `
-    ${source.introHtml}${source.comparisonIntroHtml}${source.notesHtml.replace(/^<h2>[^<]+<\/h2>/, '')}
+    ${source.introHtml.replace(/<code>\u2605<\/code>/g, icon('star'))}${source.comparisonIntroHtml}${source.notesHtml.replace(/^<h2>[^<]+<\/h2>/, '')}
     <p><a href="${escapeHtml(source.sourceUrl)}">查看原始 Markdown ${icon('arrow')}</a></p>`).join('');
   byId('application-content').innerHTML = references.applicationHtml;
 
