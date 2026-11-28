@@ -233,3 +233,7 @@ body:has(.course-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .course-row, .download-link, .segments button { transition: background-color 140ms ease; }
 }
+
+@media (max-width: 350px) {
+  .brand-label { display: none; }
+}
