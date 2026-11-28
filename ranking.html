@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="從 ICT 及生物相關課程編排 2027/28 聯招志願，並下載志願次序 PDF。">
+  <meta name="description" content="從 ICT 及生物相關課程編排 2027/28 聯招志願，並下載 PDF 或分享志願清單。">
   <meta name="theme-color" content="#f0f4f2">
   <title>聯招志願排序｜JUPAS 選科指南</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +25,9 @@
     <symbol id="icon-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6M12 19V5"/></symbol>
     <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1"/></symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
   </svg>
 
   <a class="skip" href="#candidate-title">跳至候選課程</a>
@@ -50,7 +53,10 @@
         <h1>聯招志願排序</h1>
         <p class="ranking-scope"><span id="ranking-total">24</span> 個候選課程，2026 年最佳五科 LQ ≤ 22</p>
       </div>
-      <button type="button" class="rank-export" id="ranking-export" disabled><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>匯出 PDF</button>
+      <div class="ranking-tools">
+        <button type="button" class="rank-tool" id="ranking-share" aria-haspopup="dialog" disabled><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg>分享清單</button>
+        <button type="button" class="rank-export" id="ranking-export" disabled><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>匯出 PDF</button>
+      </div>
     </header>
 
     <div class="ranking-workspace">
@@ -95,5 +101,22 @@
   </main>
 
   <footer class="site-footer"><span><strong lang="en">JUPAS</strong> 選科指南 <span class="footer-year">2027/28</span></span><a href="#top">返回頁頂 ↑</a></footer>
+
+  <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-heading">
+      <h2 id="share-title">分享志願清單</h2>
+      <form method="dialog">
+        <button type="submit" class="close-button" aria-label="關閉分享清單"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </form>
+    </div>
+    <textarea id="share-text" aria-label="按志願排序的課程文字清單" rows="6" readonly></textarea>
+    <div class="share-actions">
+      <button type="button" class="rank-export" id="share-copy" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>複製文字</button>
+      <a class="rank-tool" id="share-whatsapp" target="_blank" rel="noopener noreferrer" lang="en"><svg class="icon" aria-hidden="true"><use href="#icon-message"/></svg>WhatsApp</a>
+      <a class="rank-tool" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-message"/></svg><span><span lang="en">Instagram</span> 私訊</span></a>
+      <button type="button" class="rank-tool" id="share-native" hidden><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg>更多分享</button>
+    </div>
+    <p class="share-status" id="share-status" role="status"></p>
+  </dialog>
 </body>
 </html>

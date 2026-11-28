@@ -11,6 +11,13 @@
   const rankingEmpty = byId('ranking-empty');
   const status = byId('ranking-status');
   const exportButton = byId('ranking-export');
+  const shareButton = byId('ranking-share');
+  const shareDialog = byId('share-dialog');
+  const shareText = byId('share-text');
+  const copyButton = byId('share-copy');
+  const whatsapp = byId('share-whatsapp');
+  const nativeShare = byId('share-native');
+  const shareStatus = byId('share-status');
   const storageKey = 'jupas-2027-28-ranking';
   const maxChoices = 20;
   const bandLimits = [[3, 'A'], [6, 'B'], [10, 'C'], [15, 'D'], [maxChoices, 'E']];
@@ -115,7 +122,20 @@
     rankingCount.textContent = `已選 ${selectedCodes.length} / ${maxChoices} 項志願`;
     rankingList.hidden = selectedCodes.length === 0;
     rankingEmpty.hidden = selectedCodes.length > 0;
-    exportButton.disabled = selectedCodes.length === 0;
+    shareButton.disabled = exportButton.disabled = selectedCodes.length === 0;
+    if (shareDialog.open) {
+      if (selectedCodes.length) updateShareText();
+      else shareDialog.close();
+    }
+  }
+
+  function updateShareText() {
+    shareText.value = selectedCodes.map((code) => `${code} ${coursesByCode.get(code).title}`).join('\n');
+    whatsapp.href = `https://wa.me/?text=${encodeURIComponent(shareText.value)}`;
+    const payload = { text: shareText.value };
+    nativeShare.hidden = typeof navigator.share !== 'function'
+      || (typeof navigator.canShare === 'function' && !navigator.canShare(payload));
+    shareStatus.textContent = '';
   }
 
   function findControl(code, action) {
@@ -169,6 +189,30 @@
 
   search.addEventListener('input', renderCandidates);
   search.form?.addEventListener('submit', (event) => event.preventDefault());
+
+  shareButton.addEventListener('click', () => {
+    updateShareText();
+    shareDialog.showModal();
+  });
+
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shareText.value);
+      shareStatus.textContent = '已複製志願清單。';
+    } catch {
+      shareText.focus();
+      shareText.select();
+      shareStatus.textContent = '已選取文字，可手動複製。';
+    }
+  });
+
+  nativeShare.addEventListener('click', async () => {
+    try {
+      await navigator.share({ text: shareText.value });
+    } catch (error) {
+      if (error.name !== 'AbortError') shareStatus.textContent = '未能開啟分享，可複製文字後貼上。';
+    }
+  });
 
   exportButton.addEventListener('click', async () => {
     if (exporting || selectedCodes.length === 0) return;
