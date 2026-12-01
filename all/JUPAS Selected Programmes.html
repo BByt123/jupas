@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f4f2">
+  <title>JUPAS 自選課程排除清單</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --frame: #f0f4f2;
+      --paper: #fff;
+      --ink: #17231e;
+      --muted: #52625a;
+      --accent: #17614b;
+      --line: #e2e9e5;
+      --control: #bac9c0;
+      --surface: #f6f8f7;
+      font: 15px/1.55 "IBM Plex Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--frame);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); text-underline-offset: .17em; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .52; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .frame { width: min(100% - 32px, 1256px); margin-inline: auto; }
+    .topbar { display: flex; align-items: center; padding: 0 14px; min-height: 56px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: none; }
+    .brand .icon { width: 20px; height: 20px; color: var(--accent); }
+    .sheet { margin-bottom: 18px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .heading, .panel-head, .actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .heading { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 29px; line-height: 1.24; }
+    h2 { font-size: 18px; line-height: 1.35; }
+    .scope { margin-top: 7px; color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .59fr); gap: 28px; padding-block: 22px; }
+    .workspace > section { min-width: 0; }
+    .panel-head { min-height: 34px; }
+    .count, .school, .scope, .table-head, .meta { font-size: 13px; color: var(--muted); }
+    .count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 4px; }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 220px;
+      min-width: 0;
+      padding-inline: 11px;
+      border: 1px solid var(--control);
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .search input { width: 100%; min-width: 0; padding: 0; height: 42px; outline: none; border: 0; background: none; color: var(--ink); }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      min-height: 44px;
+      padding: 0 10px;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .tab[aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--ink); }
+    .tab:hover, .row-action:hover { background: var(--surface); }
+    .scroll-list { position: relative; max-height: min(57vh, 550px); min-height: 140px; overflow: auto; scrollbar-gutter: stable; scroll-padding-block-start: 37px; }
+    .table-head, .course {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr) 45px 72px;
+      align-items: center;
+      gap: 12px;
+      padding-inline: 5px;
+    }
+    .table-head { position: sticky; inset-block-start: 0; z-index: 1; min-height: 33px; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .course-list { list-style: none; margin: 0; padding: 0; }
+    .course { min-height: 62px; padding-block: 7px; border-bottom: 1px solid var(--line); }
+    .course:last-child { border-bottom: 0; }
+    .course-name { display: block; font-weight: 650; overflow-wrap: anywhere; }
+    .course-code { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .school { display: block; }
+    .score, .score-heading { text-align: right; font-variant-numeric: tabular-nums; }
+    .score { font-weight: 650; }
+    .score-label { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .row-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      padding: 0 4px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .excluded .course-name { color: var(--muted); text-decoration: line-through; }
+    .excluded .row-action { color: var(--accent); }
+    .empty { margin: 18px 5px; color: var(--muted); }
+    .output { padding: 15px 16px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); align-self: start; }
+    .meter { display: block; width: 100%; height: 5px; margin: 10px 0 14px; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); appearance: none; accent-color: var(--accent); }
+    .meter::-webkit-progress-bar { background: var(--line); }
+    .meter::-webkit-progress-value { background: var(--accent); }
+    .meter::-moz-progress-bar { background: var(--accent); }
+    .preview {
+      display: block;
+      width: 100%;
+      min-height: 200px;
+      height: 291px;
+      padding: 12px;
+      border: 1px solid var(--control);
+      border-radius: 6px;
+      background: var(--paper);
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .preview::placeholder { color: var(--muted); opacity: 1; }
+    .actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 12px; gap: 8px; }
+    .action {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid var(--control);
+      border-radius: 6px;
+      background: var(--paper);
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .action:hover:not(:disabled) { background: var(--frame); }
+    .primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .primary:hover:not(:disabled) { background: #314239; }
+    .status { min-height: 1.55em; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .meta { padding-top: 14px; border-top: 1px solid var(--line); }
+    .jump { display: none; align-items: center; min-height: 44px; white-space: nowrap; font-size: 14px; font-weight: 650; }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .jump { display: inline-flex; }
+      .scroll-list { max-height: min(49vh, 450px); }
+      .preview { height: 220px; }
+    }
+    @media (max-width: 540px) {
+      .frame { width: 100%; }
+      .topbar { min-height: 48px; padding-inline: 16px; }
+      .sheet { margin: 0; padding: 16px; border-width: 1px 0 0; border-radius: 0; }
+      .heading { gap: 7px; padding-bottom: 12px; }
+      h1 { font-size: 23px; }
+      .scope { font-size: 12px; }
+      .workspace { padding-block: 12px 18px; }
+      .toolbar { margin-top: 7px; gap: 4px; }
+      .search { flex-basis: 100%; }
+      .scroll-list { scroll-padding-block-start: 4px; }
+      .table-head { display: none; }
+      .course { grid-template-columns: minmax(0, 1fr) 46px 58px; gap: 0 6px; padding-inline: 2px; }
+      .course-code { grid-column: 1; grid-row: 1; justify-self: start; }
+      .course-info { grid-column: 1; grid-row: 2; }
+      .course-name { font-size: 14px; }
+      .school { font-size: 12px; }
+      .score { grid-column: 2; grid-row: 1 / 3; }
+      .row-action { grid-column: 3; grid-row: 1 / 3; }
+      .row-action .icon { width: 14px; height: 14px; }
+      .output { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-3 5 5 5-5m-5 5V3"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11.5a4.5 4.5 0 0 1 0 9H11"/></symbol>
+  </svg>
+  <header class="topbar frame">
+    <a class="brand" href="../index.html"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span><span lang="en">JUPAS</span> 選科指南</span></a>
+  </header>
+
+  <main class="sheet frame" data-ui>
+    <header class="heading">
+      <div>
+        <h1>自選課程排除清單</h1>
+        <p class="scope">2026 年最佳五科 LQ 或平均分</p>
+      </div>
+      <a class="jump" href="#shortlist">保留名單 ↓</a>
+    </header>
+
+    <div class="workspace">
+      <section aria-labelledby="courses-title">
+        <header class="panel-head">
+          <h2 id="courses-title">候選課程</h2>
+          <p class="count" id="visible-count" role="status"></p>
+        </header>
+        <div class="toolbar">
+          <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+            <span class="sr-only">搜尋編號、課程或院校</span>
+            <input id="search" type="search" placeholder="搜尋編號、課程或院校" autocomplete="off" aria-controls="courses">
+          </label>
+          <div class="tabs" id="filters" role="group" aria-label="課程狀態">
+            <button class="tab" type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button class="tab" type="button" data-filter="kept" aria-pressed="false">保留</button>
+            <button class="tab" type="button" data-filter="excluded" aria-pressed="false">已排除</button>
+          </div>
+        </div>
+        <div class="scroll-list" tabindex="0" role="region" aria-label="候選課程清單">
+          <div class="table-head" aria-hidden="true"><span>聯招編號</span><span>課程及院校</span><span class="score-heading">分數</span><span></span></div>
+          <ul id="courses" class="course-list" role="list"></ul>
+          <p id="empty" class="empty" hidden></p>
+          <noscript><p class="empty">請啟用 JavaScript 以使用課程清單。</p></noscript>
+        </div>
+      </section>
+
+      <section class="output" id="shortlist" aria-labelledby="shortlist-title">
+        <header class="panel-head">
+          <h2 id="shortlist-title">保留名單</h2>
+          <p class="count" id="kept-count" role="status"></p>
+        </header>
+        <progress class="meter" id="kept-progress" aria-label="保留課程比例" value="0" max="1"></progress>
+        <textarea class="preview" id="preview" aria-label="保留課程文字預覽" placeholder="目前沒有保留課程。" readonly spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="button" class="action primary" id="copy" disabled><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>複製文字</button>
+          <button type="button" class="action" id="download" disabled><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下載 TXT</button>
+        </div>
+        <p class="status" id="action-status" role="status"></p>
+      </section>
+    </div>
+
+    <footer class="meta">LQ 為下四分位數。分數來源 <a href="../resources/《中六升學指南2026》.pdf">《中六升學指南2026》</a></footer>
+  </main>
+
+  <template id="course-template">
+    <li class="course">
+      <a class="course-code"></a>
+      <span class="course-info"><span class="course-name"></span><span class="school"></span></span>
+      <span class="score"><span class="score-label"></span><span class="score-value"></span></span>
+      <button class="row-action" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg><span></span></button>
+    </li>
+  </template>
+  <script id="programme-data" type="application/json">
+  [
+    {"code":"JS9262","name":"人力資源管理學榮譽工商管理學士","school":"香港都會大學","lq":14.0},
+    {"code":"JSSU75","name":"機器人和自動化工程榮譽應用理學士","school":"香港都會大學","lq":15.0},
+    {"code":"JS9010","name":"心理學榮譽社會科學學士（專修範圍：心理學/ 輔導心理學）","school":"香港都會大學","lq":16.0},
+    {"code":"JS9580","name":"教育榮譽學士（幼兒教育：領導及特殊教育需要）","school":"香港都會大學","lq":16.0},
+    {"code":"JS9719","name":"網路及電腦安全榮譽理學士","school":"香港都會大學","lq":16.0},
+    {"code":"JS9720","name":"電子及電腦工程學榮譽工學士","school":"香港都會大學","lq":16.0},
+    {"code":"JS9733","name":"科學（STEAM）榮譽理學士","school":"香港都會大學","lq":16.0},
+    {"code":"JSSU72","name":"電腦科學榮譽理學士","school":"香港都會大學","lq":16.0},
+    {"code":"JS9009","name":"社會科學榮譽學士（專修範圍：高齡社會及服務研究/應用經濟學/應用社會研究/全球及中國研究/政治及公共行政）","school":"香港都會大學","lq":17.0},
+    {"code":"JS9731","name":"環境科學與綠色管理榮譽理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JS9732","name":"生物醫學與生物科技榮譽理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JS9776","name":"建造工程與管理榮譽理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JSSU61","name":"綜合檢測和認證榮譽應用理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JSSU69","name":"食品測試科學榮譽理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JSSU70","name":"數據科學及人工智能榮譽理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JSSU97","name":"環球市場及供應鏈榮譽工商管理學士","school":"香港都會大學","lq":17.0},
+    {"code":"JSSU50","name":"護理學榮譽學士（精神科）","school":"香港都會大學","lq":18.0},
+    {"code":"JSSU67","name":"醫療化驗科學榮譽理學士","school":"香港都會大學","lq":18.0},
+    {"code":"JSSU79","name":"土木工程榮譽工學士","school":"香港都會大學","lq":18.0},
+    {"code":"JSSU93","name":"航空服務管理榮譽工商管理學士","school":"香港都會大學","lq":18.0},
+    {"code":"JSSU55","name":"物理治療學榮譽理學士","school":"香港都會大學","lq":19.0},
+    {"code":"JSSU40","name":"護理學榮譽學士（普通科）","school":"香港都會大學","lq":20.0},
+    {"code":"JSSU66","name":"放射診斷學榮譽理學士","school":"香港都會大學","lq":20.0},
+    {"code":"JS8651","name":"心理學榮譽社會科學學士","school":"香港教育大學","lq":21.0},
+    {"code":"JS9560","name":"教育榮譽學士（中國語文教學）及語言研究榮譽學士（應用中國語言）","school":"香港都會大學","lq":21.0},
+    {"code":"JSST04","name":"職業治療學（榮譽）理學士","school":"東華學院","average":"18.9"},
+    {"code":"JSST05","name":"物理治療學（榮譽）理學士","school":"東華學院","average":"20.0"},
+    {"code":"JSST06","name":"應用老年學（榮譽）理學士","school":"東華學院","average":"15.9"},
+    {"code":"JSST07","name":"醫療資訊及服務管理（榮譽）學士","school":"東華學院","average":"15.5"},
+    {"code":"JSST08","name":"醫療影像學（榮譽）理學士","school":"東華學院","average":"19.9"},
+    {"code":"JSST01","name":"護理學（榮譽）健康科學學士","school":"東華學院","average":"17.6"},
+    {"code":"JSST02","name":"醫療化驗科學（榮譽）理學士","school":"東華學院","average":"20.5"},
+    {"code":"JSSA01","name":"護理學（榮譽）學士","school":"聖方濟各大學","average":"16"},
+    {"code":"JSSA03","name":"物理治療學（榮譽）理學士","school":"聖方濟各大學","average":"20"}
+  ]
+  </script>
+  <script>
+    'use strict';
+
+    const programmes = JSON.parse(document.querySelector('#programme-data').textContent)
+      .map(({ code, name, school, lq, average }) => ({
+        code, name, school, score: lq ?? average, scoreLabel: lq == null ? '平均' : 'LQ'
+      }))
+      .sort((first, second) => Number(first.score) - Number(second.score));
+    const storageKey = 'jupas.selected-programmes.excluded.v1';
+    const courses = document.querySelector('#courses');
+    const template = document.querySelector('#course-template');
+    const filters = document.querySelector('#filters');
+    const search = document.querySelector('#search');
+    const empty = document.querySelector('#empty');
+    const visibleCount = document.querySelector('#visible-count');
+    const keptCount = document.querySelector('#kept-count');
+    const progress = document.querySelector('#kept-progress');
+    const preview = document.querySelector('#preview');
+    const copy = document.querySelector('#copy');
+    const download = document.querySelector('#download');
+    const actionStatus = document.querySelector('#action-status');
+
+    let view = 'all';
+    let savedCodes = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      if (Array.isArray(stored)) savedCodes = stored;
+    } catch {
+      // Local storage can be unavailable for files opened directly in a browser.
+    }
+    const excluded = new Set(programmes.filter(({ code }) => savedCodes.includes(code)).map(({ code }) => code));
+
+    const rows = programmes.map(programme => {
+      const { code, name, school, score, scoreLabel } = programme;
+      const row = template.content.firstElementChild.cloneNode(true);
+      const link = row.querySelector('.course-code');
+      const button = row.querySelector('.row-action');
+      link.href = `../jupas%20subject%20in%20md/${code}.md`;
+      link.textContent = code;
+      row.querySelector('.course-name').textContent = name;
+      row.querySelector('.school').textContent = school;
+      row.querySelector('.score-label').textContent = scoreLabel;
+      row.querySelector('.score-value').textContent = score;
+      button.addEventListener('click', () => toggleProgramme(code, button));
+      return { code, row, button, terms: `${code} ${name} ${school}`.toLowerCase() };
+    });
+    courses.append(...rows.map(({ row }) => row));
+    progress.max = programmes.length;
+
+    function renderRows() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/);
+      let visible = 0;
+
+      for (const entry of rows) {
+        const isExcluded = excluded.has(entry.code);
+        const inView = view === 'all' || (view === 'excluded' ? isExcluded : !isExcluded);
+        const action = isExcluded ? '復原' : '排除';
+        entry.row.hidden = !inView || !terms.every(term => entry.terms.includes(term));
+        entry.row.classList.toggle('excluded', isExcluded);
+        entry.button.setAttribute('aria-label', `${action} ${entry.code}`);
+        entry.button.querySelector('use').setAttribute('href', isExcluded ? '#icon-undo' : '#icon-x');
+        entry.button.querySelector('span').textContent = action;
+        visible += Number(!entry.row.hidden);
+      }
+
+      visibleCount.textContent = `顯示 ${visible} / ${programmes.length} 個`;
+      empty.hidden = visible > 0;
+      empty.textContent = search.value.trim() ? '找不到符合搜尋條件的課程。' :
+        view === 'excluded' ? '目前沒有已排除的課程。' : '目前沒有保留課程。';
+    }
+
+    function updateShortlist() {
+      const remaining = programmes.filter(({ code }) => !excluded.has(code));
+      keptCount.textContent = `${remaining.length} / ${programmes.length} 個`;
+      progress.value = remaining.length;
+      preview.value = remaining.map(({ code, name, score, scoreLabel }) => `${code} | ${name} | ${scoreLabel} ${score}`).join('\n');
+      copy.disabled = download.disabled = remaining.length === 0;
+    }
+
+    function toggleProgramme(code, button) {
+      const wasExcluded = excluded.delete(code);
+      if (!wasExcluded) excluded.add(code);
+      actionStatus.textContent = '';
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...excluded]));
+      } catch {
+        actionStatus.textContent = '此瀏覽器未能儲存排除紀錄。';
+      }
+
+      const index = rows.findIndex(entry => entry.code === code);
+      renderRows();
+      updateShortlist();
+      if (rows[index].row.hidden) {
+        const neighbour = rows.slice(index + 1).find(entry => !entry.row.hidden) ??
+          rows.slice(0, index).findLast(entry => !entry.row.hidden);
+        (neighbour?.button ?? filters.querySelector('[aria-pressed="true"]')).focus();
+      } else {
+        button.focus({ preventScroll: true });
+      }
+    }
+
+    search.addEventListener('input', renderRows);
+    filters.addEventListener('click', event => {
+      const filter = event.target.closest('button[data-filter]');
+      if (!filter) return;
+      filters.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+      filter.setAttribute('aria-pressed', 'true');
+      view = filter.dataset.filter;
+      renderRows();
+      courses.parentElement.scrollTop = 0;
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(preview.value);
+        actionStatus.textContent = '已複製保留名單。';
+      } catch {
+        preview.focus();
+        preview.select();
+        actionStatus.textContent = document.execCommand('copy') ? '已複製保留名單。' : '已選取名單，可手動複製。';
+      }
+    });
+
+    download.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([preview.value, '\n'], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'JUPAS-保留名單.txt';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      actionStatus.textContent = '已開始下載保留名單。';
+    });
+
+    renderRows();
+    updateShortlist();
+  </script>
+</body>
+</html>

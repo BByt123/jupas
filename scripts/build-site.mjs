@@ -31,6 +31,7 @@ const sitePaths = [
   'ranking.js',
   'catalogue-data.js',
   'assets',
+  'all/JUPAS Selected Programmes.html',
   'all subject can be choose',
   'jupas subject in md',
 ];

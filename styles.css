@@ -183,12 +183,12 @@ body:has(.course-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 580px) {
   .header-inner, .page, .site-footer { width: calc(100% - 32px); }
-  .header-inner { min-height: 56px; gap: 10px; }
-  .brand { font-size: 14px; gap: 6px; }
+  .header-inner { min-height: 56px; flex-wrap: wrap; gap: 0 10px; }
+  .brand { min-height: 44px; font-size: 14px; gap: 6px; }
   .brand-mark { width: 29px; height: 29px; border-radius: 6px; }
   .brand-mark .icon { width: 16px; height: 16px; }
   .nav { gap: 10px; }
-  .nav > a { font-size: 12px; gap: 4px; }
+  .nav > a { min-height: 44px; font-size: 12px; gap: 4px; }
   .nav .nav-notes, .nav .icon { display: none; }
   .page { width: 100%; margin-block: 0 20px; border-radius: 0; border-inline: 0; }
   .overview { grid-template-columns: 1fr; gap: 19px; padding: 19px 16px; }
